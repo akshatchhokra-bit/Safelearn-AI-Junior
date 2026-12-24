@@ -1,0 +1,11 @@
+# Installed packages: rebuilt by "npm install", never uploaded
+node_modules/
+
+# The database: each computer makes its own with "npm run seed".
+# It holds kids' names and the admin password hash, so it must never go online.
+db/*.db
+db/*.db-journal
+
+# Computer junk files
+.DS_Store
+Thumbs.db
