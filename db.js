@@ -54,7 +54,6 @@ function createTables() {
       last_seen_at     TEXT,
       intro_seen       INTEGER NOT NULL DEFAULT 0,  -- 1 after the kid saw "How it works"
       last_step        TEXT,                        -- the activity they opened last
-      parent_checks    TEXT NOT NULL DEFAULT '[]',  -- Parent Corner checkboxes, as JSON
       pledge_signed_at TEXT
     );
 
@@ -155,14 +154,6 @@ function markIntroSeen(userId) {
 
 function setLastStep(userId, key) {
   db.prepare('UPDATE users SET last_step = ? WHERE id = ?').run(key, userId);
-}
-
-function getParentChecks(userId) {
-  return JSON.parse(db.prepare('SELECT parent_checks FROM users WHERE id = ?').get(userId).parent_checks);
-}
-
-function setParentChecks(userId, list) {
-  db.prepare('UPDATE users SET parent_checks = ? WHERE id = ?').run(JSON.stringify(list), userId);
 }
 
 function getPledge(userId) {
@@ -314,13 +305,6 @@ function markStepDone(userId, key, score, total) {
     .run(userId, key, score, total, now());
 }
 
-// Clears one kid's answers, scores and pledge. Their profile stays.
-function resetProgress(userId) {
-  db.prepare('DELETE FROM answers WHERE user_id = ?').run(userId);
-  db.prepare('DELETE FROM step_progress WHERE user_id = ?').run(userId);
-  db.prepare("UPDATE users SET parent_checks = '[]', pledge_signed_at = NULL, last_step = NULL WHERE id = ?").run(userId);
-}
-
 // ======================= Events (for the admin page) =======================
 
 function logEvent(userId, type, stepKey = null, score = null, total = null) {
@@ -372,16 +356,28 @@ function adminQuestionStats() {
     .map(r => ({ id: r.id, text: r.text, answers: r.answers, right: r.rightCount }));
 }
 
+// ======================= Backup =======================
+
+// Writes a clean copy of the database to another file (for the admin's download).
+// The copy leaves out login tokens and the admin password hash: they're secrets, not analytics.
+function backupTo(file) {
+  db.prepare('VACUUM INTO ?').run(file);
+  const copy = new DatabaseSync(file);
+  copy.exec('DELETE FROM sessions; DELETE FROM settings;');
+  copy.close();
+}
+
 module.exports = {
   createTables, isOldLayout, dropEverything,
   addUser, getUser, findUserByUsername, usernameTaken, touchUser, markIntroSeen, setLastStep,
-  getParentChecks, setParentChecks, getPledge, signPledge,
+  getPledge, signPledge,
   addSession, getSession, deleteSession,
   getLessons, getLesson, addLesson,
   getQuestionsForLesson, getAllQuestions, getQuestion, addQuestion, countQuestions,
   saveAnswer, getLessonScore, getQuizScore, getAnsweredIds, clearAnswers, clearAnswersForLesson, getLessonProgress,
-  addStep, countSteps, getSteps, markStepDone, resetProgress,
+  addStep, countSteps, getSteps, markStepDone,
   logEvent,
   getSetting, setSetting,
-  adminUsers, adminStepProgress, adminEvents, adminQuestionStats
+  adminUsers, adminStepProgress, adminEvents, adminQuestionStats,
+  backupTo
 };

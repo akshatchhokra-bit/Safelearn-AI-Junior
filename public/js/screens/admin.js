@@ -56,6 +56,7 @@ function showReport(app, r) {
       <span class="brand">SafeLearn admin</span>
       <nav class="topnav">
         <button class="nav-btn" id="refresh" type="button">Refresh</button>
+        <a class="nav-btn" href="/api/admin/download">Download database</a>
         <button class="nav-btn" id="out" type="button">Log out</button>
       </nav>
     </header>

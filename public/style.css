@@ -51,7 +51,6 @@ button:focus-visible, a:focus-visible, label:focus-within { outline: 3px solid v
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; padding: 7px 14px; border-radius: 999px; }
 .pill.blue { color: var(--blue); background: var(--blue-soft); }
 .pill.green { color: var(--green); background: var(--green-soft); }
-.pill.peach { background: var(--orange-soft); border: 2px solid #F6C9A8; }
 
 /* ---------- Headers ---------- */
 .topbar, .screen-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 32px; }
@@ -246,11 +245,8 @@ a.mission:hover { border-color: var(--blue); }
 .info-card.green { background: var(--green-soft); } .info-card.green .label { color: var(--green); }
 .info-card.blue { background: var(--blue-soft); }   .info-card.blue .label { color: var(--blue); }
 .info-card.sand { background: var(--sand); }        .info-card.sand .label { color: #5A5E78; }
-.check-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 52px; padding: 10px 14px; margin-top: 10px;
-  font-size: 17px; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 8px; cursor: pointer; }
-.check-row.on { background: var(--green-soft); border-color: #9ED3B5; }
-.check-row .box { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; color: #fff; }
-.check-row.on .box { background: var(--green); }
+.talk-list { margin: 8px 0 0; padding-left: 22px; font-size: 18px; font-weight: 700; }
+.talk-list li { margin: 8px 0; }
 
 /* ---------- Admin dashboard ---------- */
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }

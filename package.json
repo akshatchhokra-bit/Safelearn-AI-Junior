@@ -7,7 +7,6 @@
     "start": "node --no-warnings seed.js && node --no-warnings server.js",
     "seed": "node --no-warnings seed.js",
     "admin-password": "node --no-warnings admin-password.js",
-    "show-db": "node --no-warnings show-db.js",
     "free-port": "node free-port.js"
   },
   "dependencies": {

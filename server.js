@@ -4,6 +4,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const db = require('./db');
 const auth = require('./auth');
 const { requireUser, requireAdmin } = auth;
@@ -178,8 +179,7 @@ app.get('/api/progress', requireUser, (req, res) => {
     lessons: db.getLessonProgress(id),
     pick: pickNext(steps),
     minutes: steps.filter(s => s.doneAt).reduce((sum, s) => sum + s.minutes, 0),
-    pledgeSignedAt: db.getPledge(id),
-    parentChecks: db.getParentChecks(id)
+    pledgeSignedAt: db.getPledge(id)
   });
 });
 
@@ -200,21 +200,8 @@ function pickNext(steps) {
   return { key: null, title: 'All done!', reason: 'done', message: 'You finished every mission. Amazing work!' };
 }
 
-app.post('/api/parent-checks', requireUser, (req, res) => {
-  const list = Array.isArray(req.body.checks) ? req.body.checks.filter(Number.isInteger) : [];
-  db.setParentChecks(req.user.id, list);
-  res.json({ ok: true });
-});
-
 app.post('/api/pledge', requireUser, (req, res) => {
   res.json({ pledgeSignedAt: db.signPledge(req.user.id) });
-});
-
-// Parent Corner: start over (only this kid's work is erased)
-app.post('/api/reset-progress', requireUser, (req, res) => {
-  db.resetProgress(req.user.id);
-  console.log(`${req.user.username} started over`);
-  res.json({ ok: true });
 });
 
 // ======================= Sample pictures =======================
@@ -265,6 +252,15 @@ app.post('/api/admin/login', (req, res) => {
 
 app.get('/api/admin/report', requireAdmin, (req, res) => {
   res.json(adminReport());
+});
+
+// Download a copy of the whole database, to open in VS Code's SQLite Viewer.
+// It has kids' names, so only the admin can get it.
+app.get('/api/admin/download', requireAdmin, (req, res) => {
+  const copy = path.join(os.tmpdir(), `safelearn-copy-${Date.now()}.db`);
+  db.backupTo(copy);
+  const day = new Date().toISOString().slice(0, 10);
+  res.download(copy, `safelearn-${day}.db`, () => fs.unlink(copy, () => {})); // delete the temporary copy after sending
 });
 
 // Turns the raw diary (events) and scores into answers to "what works and what doesn't?"

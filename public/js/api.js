@@ -41,11 +41,9 @@ export const getLessonScore  = (id)     => getJSON(`/api/lessons/${id}/score`);
 export const resetLesson     = (id)     => post(`/api/lessons/${id}/reset`);
 export const sendAnswer      = (questionId, choice, phase = 'practice') => post('/api/answer', { questionId, choice, phase });
 
-// Progress, Parent Corner, pledge
+// Progress and pledge
 export const getProgress      = ()       => getJSON('/api/progress');
-export const saveParentChecks = (checks) => post('/api/parent-checks', { checks });
 export const signPledge       = ()       => post('/api/pledge');
-export const resetProgress    = ()       => post('/api/reset-progress');
 
 // Sample pictures for Train Your Bot (photos in public/samples/cats and public/samples/dogs)
 export const getSamples = () => getJSON('/api/samples');

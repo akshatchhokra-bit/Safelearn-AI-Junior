@@ -1,5 +1,5 @@
-// PARENT CORNER: what the child learned, talking points, and starting over.
-import { getProgress, saveParentChecks, resetProgress } from '../api.js';
+// PARENT CORNER: what the child learned, and questions to talk about at home.
+import { getProgress } from '../api.js';
 import { header, esc, session } from '../ui.js';
 
 const QUESTIONS = [
@@ -10,7 +10,6 @@ const QUESTIONS = [
 
 export async function render(app) {
   const data = await getProgress();
-  const checks = data.parentChecks;                            // which questions were talked about
   const name = esc(session.user.firstName);
   const done = data.steps.filter(s => s.doneAt);
   const next = data.steps.find(s => s.status === 'next');
@@ -32,10 +31,8 @@ export async function render(app) {
         </div>
         <div class="card">
           <h2>Dinner-table questions</h2>
-          ${QUESTIONS.map((q, i) => `
-            <button class="check-row ${checks.includes(i) ? 'on' : ''}" data-i="${i}" aria-pressed="${checks.includes(i)}" type="button">
-              <span class="box">${checks.includes(i) ? '✓' : ''}</span>${q}
-            </button>`).join('')}
+          <p class="muted">Ask ${name} these to talk about what they learned.</p>
+          <ol class="talk-list">${QUESTIONS.map(q => `<li>${q}</li>`).join('')}</ol>
         </div>
         <div class="card">
           <h2>Quiz results</h2>
@@ -52,30 +49,6 @@ export async function render(app) {
           <b>Home tips</b>
           <p>Use AI tools in a shared room. Many chatbots are for ages 13+. Agree on what never gets shared: name, address, school, photos.</p>
         </div>
-        <div id="reset-area"><button class="btn btn-outline wide" id="reset" type="button">Start over (erase ${name}'s progress)</button></div>
       </aside>
     </main>`;
-
-  // Tick a dinner-table question, and save it
-  app.querySelectorAll('.check-row').forEach(row => {
-    row.onclick = async () => {
-      const i = Number(row.dataset.i);
-      const list = checks.includes(i) ? checks.filter(n => n !== i) : [...checks, i];
-      await saveParentChecks(list);
-      render(app);
-    };
-  });
-
-
-  // Erasing needs a second click, so it can't happen by accident
-  app.querySelector('#reset').onclick = () => {
-    app.querySelector('#reset-area').innerHTML = `
-      <div class="verdict bad">
-        <p><b>Erase ${name}'s answers, scores and badges?</b> The profile stays, and nobody else's work is touched.</p>
-        <button class="btn btn-peach wide" id="yes" type="button">Yes, erase everything</button>
-        <button class="btn btn-outline wide" id="no" type="button">Cancel</button>
-      </div>`;
-    app.querySelector('#yes').onclick = async () => { await resetProgress(); location.hash = 'path'; };
-    app.querySelector('#no').onclick = () => render(app);
-  };
 }

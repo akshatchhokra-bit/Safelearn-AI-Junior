@@ -2,7 +2,7 @@
 // These 4 cases show the mistakes a bot trained only on bright cat and dog photos really makes.
 // If the kid trained their own Sparky on this visit, they can also test it with their own tricky pictures.
 import { finishStep } from '../api.js';
-import { header, icon, picture, sparky, nextStepLink } from '../ui.js';
+import { header, icon, picture, nextStepLink } from '../ui.js';
 import { isTrained, guess } from '../brain.js';
 import { fileToImage } from '../picture.js';
 
