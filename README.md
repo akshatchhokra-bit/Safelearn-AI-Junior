@@ -24,6 +24,14 @@ npm start
 ```
 
 Then open http://localhost:3000. The admin page is at http://localhost:3000/#admin.
+(`npm start` also runs the seed, so new tables get filled automatically.)
+
+## Putting it online (Railway)
+1. Push the code to GitHub.
+2. On Railway: **New Project → Deploy from GitHub repo** → pick this repo.
+3. Add a **Volume** to the service, mounted at `/data` (this keeps the database when the app restarts).
+4. Add these **Variables**: `DB_PATH=/data/safelearn.db`, `ADMIN_PASSWORD=` (a password you choose), `NODE_ENV=production`
+5. **Settings → Networking → Generate Domain** to get the public link.
 
 ## How it's built
 - **Front end:** HTML, CSS and JavaScript (`public` folder). Each screen has its own file in `public/js/screens`.

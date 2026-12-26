@@ -1,6 +1,6 @@
 // MY PROGRESS: before vs after quiz scores, badges, the next mission, and the pledge.
 import { getProgress, signPledge } from '../api.js';
-import { header, icon } from '../ui.js';
+import { header, icon, picture } from '../ui.js';
 
 // One badge per activity, earned by finishing that step
 const BADGES = [
@@ -18,7 +18,7 @@ export async function render(app) {
   const gain = data.post.right - data.pre.right;
 
   app.innerHTML = `
-    ${header({ title: 'My Progress', badge: 'Saved in your profile' })}
+    ${header({ title: 'My Progress' })}
     <main class="page progress-grid">
       <section>
         <h1 class="page-title">${postDone ? 'Look how much you learned!' : 'Your progress so far'}</h1>
@@ -73,7 +73,7 @@ function badge(b, step) {
     : `Finished ${step.title}`;
   return `
     <div class="badge ${earned ? '' : 'locked'}" style="background:${b.bg}">
-      ${icon(b.icon, 44, b.color, 1.7)}
+      ${picture(`badges/${b.step}.png`, '', 'badge-img', icon(b.icon, 40, b.color, 1.7))}
       <b>${b.name}</b>
       <span>${detail}</span>
     </div>`;

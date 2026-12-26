@@ -2,18 +2,18 @@
 // These 4 cases show the mistakes a bot trained only on bright cat and dog photos really makes.
 // If the kid trained their own Sparky on this visit, they can also test it with their own tricky pictures.
 import { finishStep } from '../api.js';
-import { header, icon, sparky, nextStepLink } from '../ui.js';
+import { header, icon, picture, sparky, nextStepLink } from '../ui.js';
 import { isTrained, guess } from '../brain.js';
 import { fileToImage } from '../picture.js';
 
 const CASES = [
-  { label: 'A cartoon cat drawing', picture: ['cat', '#B4501C', '#FFF1E6'], guess: 'dog', sure: 71, wrong: true,
+  { label: 'A cartoon cat drawing', photo: 'detective/cartoon-cat.jpg', picture: ['cat', '#B4501C', '#FFF1E6'], guess: 'dog', sure: 71, wrong: true,
     why: 'Sparky only learned from photos, never drawings. AI gets confused by things it was never shown.' },
-  { label: 'A dog in a dark room', picture: ['dog', '#C9CBDA', '#3A3E58'], guess: 'cat', sure: 64, wrong: true,
+  { label: 'A dog in a dark room', photo: 'detective/dark-dog.jpg', picture: ['dog', '#C9CBDA', '#3A3E58'], guess: 'cat', sure: 64, wrong: true,
     why: 'Every dog picture Sparky learned from was bright. AI can only be as good as its training pictures.' },
-  { label: 'A fluffy orange cat', picture: ['cat', '#E07A2F', '#E8EEFF'], guess: 'cat', sure: 93, wrong: false,
+  { label: 'A fluffy orange cat', photo: 'detective/orange-cat.jpg', picture: ['cat', '#E07A2F', '#E8EEFF'], guess: 'cat', sure: 93, wrong: false,
     why: 'This looks a lot like the cats Sparky trained on, so Sparky got it right.' },
-  { label: 'A fox in the snow', picture: ['cat', '#D9622B', '#F4F7FB'], guess: 'dog', sure: 88, wrong: true,
+  { label: 'A fox in the snow', photo: 'detective/fox-snow.jpg', picture: ['cat', '#D9622B', '#F4F7FB'], guess: 'dog', sure: 88, wrong: true,
     why: 'Sparky only knows cats and dogs, so it HAS to pick one, and it still sounded very sure. AI can sound confident and be totally wrong.' }
 ];
 
@@ -26,12 +26,12 @@ export function render(app) {
     const c = CASES[index];
     const [shape, ink, bg] = c.picture;
     app.innerHTML = `
-      ${header({ title: 'Level 2 · Bot Detective', badge: `<span class="pill peach">${icon('search', 18, '#B4501C', 2)} Mistakes caught: ${caught}</span>` })}
+      ${header({ title: 'Level 2 · Bot Detective', badge: `<span class="caught">Mistakes caught: ${caught}</span>` })}
       <main class="page">
         <div class="row-between"><h1 class="page-title">Can you trick Sparky?</h1><b class="muted">Case ${index + 1} of ${CASES.length}</b></div>
         <div class="case-layout">
           <div class="card case-picture">
-            <div class="picture-tile" style="background:${bg}">${icon(shape, 130, ink, 1.3)}</div>
+            ${picture(c.photo, c.label, 'picture-tile', `<div class="picture-tile" style="background:${bg}">${icon(shape, 130, ink, 1.3)}</div>`)}
             <b>${c.label}</b>
             <span class="muted">Real answer is hidden until you decide</span>
           </div>
@@ -69,7 +69,7 @@ export function render(app) {
       const steps = await finishStep('detective', judged, CASES.length);
       after = nextStepLink(steps);
     }
-    app.querySelector('.pill.peach').innerHTML = `${icon('search', 18, '#B4501C', 2)} Mistakes caught: ${caught}`;
+    app.querySelector('.caught').textContent = `Mistakes caught: ${caught}`;
     app.querySelector('#decide').innerHTML = `
       <div class="verdict ${kidIsRight ? 'good' : 'bad'}">
         <h3>${verdict}</h3>

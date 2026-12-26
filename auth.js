@@ -9,6 +9,8 @@ const db = require('./db');
 
 const COOKIE = 'safelearn_session';
 const THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
+// Online (https), the cookie is marked Secure so it is only ever sent over an encrypted connection
+const SECURE = process.env.NODE_ENV === 'production' ? '; Secure' : '';
 
 // ---------- Names and usernames ----------
 
@@ -49,13 +51,13 @@ function readCookie(req) {
 function startSession(res, userId, isAdmin = false) {
   const token = crypto.randomBytes(32).toString('hex');
   db.addSession(token, userId, isAdmin);
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${THIRTY_DAYS}`);
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${THIRTY_DAYS}${SECURE}`);
 }
 
 function endSession(req, res) {
   const token = readCookie(req);
   if (token) db.deleteSession(token);
-  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);
+  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${SECURE}`);
 }
 
 // ---------- Guards for routes ----------

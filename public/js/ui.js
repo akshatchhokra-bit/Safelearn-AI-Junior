@@ -9,6 +9,14 @@ export function go(hash) {
   else location.hash = hash;
 }
 
+// The picture files in public/images. main.js fills this in once, when the app starts.
+export const images = new Set();
+
+// Shows public/images/<file> if that file exists. If not, shows the fallback (or nothing).
+export function picture(file, alt, cls = '', fallback = '') {
+  return images.has(file) ? `<img class="${cls}" src="/images/${file}" alt="${alt}">` : fallback;
+}
+
 // Makes text safe to put inside HTML (so a name like <b> shows as text, not as code)
 export function esc(text) {
   return String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -39,20 +47,21 @@ export function icon(name, size = 24, color = 'currentColor', width = 1.8) {
 }
 
 // ---------- Sparky's speech banner ----------
+// Uses images/sparky.png as Sparky's face when it exists
 export function sparky(text) {
   return `
     <div class="sparky">
-      <div class="sparky-face">${icon('sparky', 36, '#2457D6', 1.6)}</div>
+      ${picture('sparky.png', 'Sparky', 'sparky-face')}
       <p class="sparky-text">${text}</p>
     </div>`;
 }
 
 // ---------- Top bar: the same on every kid screen, so it's always clear where to go ----------
 const NAV = [
-  { href: '#path',     label: 'My missions', icon: 'home' },
-  { href: '#progress', label: 'My progress', icon: 'star' },
-  { href: '#lessons',  label: 'Practice',    icon: 'pencil' },
-  { href: '#parent',   label: 'Parent Corner', icon: 'eye' }
+  { href: '#path',     label: 'My missions' },
+  { href: '#progress', label: 'My progress' },
+  { href: '#lessons',  label: 'Practice' },
+  { href: '#parent',   label: 'Parent Corner' }
 ];
 
 export function topBar() {
@@ -60,9 +69,9 @@ export function topBar() {
   const name = session.user ? esc(session.user.firstName) : '';
   return `
     <header class="topbar">
-      <a class="brand" href="#path"><span class="logo small">${icon('logo', 24, '#fff', 2)}</span> SafeLearn</a>
+      <a class="brand" href="#path">${picture('logo.png', '', 'logo small')} SafeLearn</a>
       <nav class="topnav">
-        ${NAV.map(n => `<a class="nav-btn ${n.href === here ? 'here' : ''}" href="${n.href}">${icon(n.icon, 20, 'currentColor', 2)} ${n.label}</a>`).join('')}
+        ${NAV.map(n => `<a class="nav-btn ${n.href === here ? 'here' : ''}" href="${n.href}">${n.label}</a>`).join('')}
       </nav>
       <span class="who">Hi, ${name}! <button class="link-btn" type="button" data-logout>Log out</button></span>
     </header>`;
@@ -73,7 +82,7 @@ export function header({ back = '#path', backLabel = 'My missions', title, badge
   return `
     ${topBar()}
     <div class="screen-head">
-      <a class="back-link" href="${back}">${icon('back', 16, 'currentColor', 2.4)} ${backLabel}</a>
+      <a class="back-link" href="${back}">← ${backLabel}</a>
       <span class="screen-title">${title}</span>
       <span class="head-badge">${badge}</span>
     </div>`;
@@ -83,7 +92,8 @@ export function header({ back = '#path', backLabel = 'My missions', title, badge
 export function nextStepLink(steps, label = 'Next') {
   const next = steps.find(s => s.status === 'next');
   const back = `<a class="btn btn-outline" href="#path">Back to my missions</a>`;
-  return next
-    ? `<a class="btn btn-peach" href="#step/${next.key}">${label}: ${next.title}</a> ${back}`
-    : `<a class="btn btn-green" href="#progress">See my progress</a> ${back}`;
+  const first = next
+    ? `<a class="btn btn-peach" href="#step/${next.key}">${label}: ${next.title}</a>`
+    : `<a class="btn btn-green" href="#progress">See my progress</a>`;
+  return `<span class="next-links">${first}${back}</span>`;
 }

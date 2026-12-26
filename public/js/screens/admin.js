@@ -1,6 +1,6 @@
 // ADMIN DASHBOARD: which activities work and which need fixing. Needs the admin password.
 import { adminLogin, adminReport, logout } from '../api.js';
-import { icon, esc, go } from '../ui.js';
+import { esc, go } from '../ui.js';
 
 export async function render(app) {
   try {
@@ -53,7 +53,7 @@ function showReport(app, r) {
   const s = r.summary;
   app.innerHTML = `
     <header class="topbar">
-      <span class="brand"><span class="logo small">${icon('logo', 24, '#fff', 2)}</span> SafeLearn admin</span>
+      <span class="brand">SafeLearn admin</span>
       <nav class="topnav">
         <button class="nav-btn" id="refresh" type="button">Refresh</button>
         <button class="nav-btn" id="out" type="button">Log out</button>

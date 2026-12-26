@@ -1,7 +1,7 @@
 // ROUTER: reads the address after # and shows the matching screen.
 // Nobody logged in -> the welcome screen. First visit -> "How it works" first.
-import { sparky, session, go } from './ui.js';
-import { getMe, logout, startStep } from './api.js';
+import { sparky, session, go, images } from './ui.js';
+import { getMe, logout, startStep, getImages } from './api.js';
 
 import * as home      from './screens/home.js';
 import * as intro     from './screens/intro.js';
@@ -75,5 +75,10 @@ document.addEventListener('click', async e => {
   go('welcome');
 });
 
-window.addEventListener('hashchange', route);
-route();
+// Find out which pictures exist, then draw the first screen
+async function start() {
+  try { (await getImages()).forEach(file => images.add(file)); } catch { /* no pictures: plain look */ }
+  window.addEventListener('hashchange', route);
+  route();
+}
+start();

@@ -1,16 +1,16 @@
 // WHERE'S THE AI?: tap everything you think uses AI, then check.
 import { finishStep } from '../api.js';
-import { header, sparky, nextStepLink } from '../ui.js';
+import { header, sparky, picture, nextStepLink } from '../ui.js';
 
 const THINGS = [
-  { name: 'Phone face unlock', ai: true },
-  { name: 'Light switch',      ai: false },
-  { name: '"Videos for you"',  ai: true },
-  { name: 'Calculator',        ai: false },
-  { name: 'Voice assistant',   ai: true },
-  { name: 'Microwave timer',   ai: false },
-  { name: 'Self-driving car',  ai: true },
-  { name: 'Chatbot',           ai: true }
+  { name: 'Phone face unlock', ai: true, photo: 'things/face-unlock.jpg' },
+  { name: 'Light switch',      ai: false, photo: 'things/light-switch.jpg' },
+  { name: '"Videos for you"',  ai: true, photo: 'things/videos-for-you.jpg' },
+  { name: 'Calculator',        ai: false, photo: 'things/calculator.jpg' },
+  { name: 'Voice assistant',   ai: true, photo: 'things/voice-assistant.jpg' },
+  { name: 'Microwave timer',   ai: false, photo: 'things/microwave.jpg' },
+  { name: 'Self-driving car',  ai: true, photo: 'things/self-driving-car.jpg' },
+  { name: 'Chatbot',           ai: true, photo: 'things/chatbot.jpg' }
 ];
 
 export function render(app) {
@@ -21,7 +21,7 @@ export function render(app) {
     <main class="page">
       <div id="sparky">${sparky('AI is hiding all around you! Tap every thing you think uses AI, then check your answers.')}</div>
       <div class="tile-grid">
-        ${THINGS.map((t, i) => `<button class="tile" data-i="${i}" aria-pressed="false"><b>${t.name}</b><span class="tile-tag">Tap if it uses AI</span></button>`).join('')}
+        ${THINGS.map((t, i) => `<button class="tile" data-i="${i}" aria-pressed="false">${picture(t.photo, '', 'tile-img')}<b>${t.name}</b><span class="tile-tag">Tap if it uses AI</span></button>`).join('')}
       </div>
       <div class="row-between">
         <span class="muted" id="hint">Tip: AI learns from lots of examples instead of following simple rules.</span>

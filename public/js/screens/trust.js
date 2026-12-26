@@ -1,6 +1,6 @@
 // TRUST METER: an AI chatbot says something. Trust it, check it first, or don't trust it?
 import { finishStep } from '../api.js';
-import { header, icon, nextStepLink } from '../ui.js';
+import { header, icon, picture, nextStepLink } from '../ui.js';
 
 const ITEMS = [
   { say: 'Spiders have 8 legs.', best: 'trust',
@@ -31,7 +31,7 @@ export function render(app) {
       <main class="page">
         <div class="row-between"><h1 class="page-title">An AI chatbot said this. What do you do?</h1><b class="muted">${index + 1} of ${ITEMS.length}</b></div>
         <div class="chat-row">
-          <div class="chat-avatar">${icon('sparky', 34, '#2457D6', 1.7)}</div>
+          ${picture('chatbot.png', 'Chatbot', 'chat-avatar', '<span class="chat-avatar text">AI</span>')}
           <div class="chat-bubble">"${it.say}"</div>
         </div>
         <div class="trust-buttons">

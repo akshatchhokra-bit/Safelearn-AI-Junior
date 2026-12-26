@@ -1,11 +1,11 @@
 // HOW IT WORKS: shown once after a kid makes a profile, and any time from My missions.
 import { markIntroSeen } from '../api.js';
-import { topBar, sparky, icon, esc, session, go } from '../ui.js';
+import { topBar, sparky, esc, session, go } from '../ui.js';
 
 const PARTS = [
-  { icon: 'pencil', color: '#2457D6', title: 'Warm-up quiz',  text: 'First, show what you already know.' },
-  { icon: 'shapes', color: '#B4501C', title: '6 missions',    text: 'Play them in any order. Each one takes about 10 minutes.' },
-  { icon: 'star',   color: '#1F7A4D', title: 'Final quiz',    text: 'See how much you grew, then sign your AI safety pledge.' }
+  { title: 'Warm-up quiz', text: 'First, show what you already know.' },
+  { title: '6 missions',   text: 'Play them in any order. Each one takes about 10 minutes.' },
+  { title: 'Final quiz',   text: 'See how much you grew, then sign your AI safety pledge.' }
 ];
 
 export function render(app) {
@@ -17,8 +17,7 @@ export function render(app) {
       <ol class="how-steps">
         ${PARTS.map((p, i) => `
           <li class="how-step">
-            <span class="how-num" style="background:${p.color}">${i + 1}</span>
-            ${icon(p.icon, 40, p.color, 2)}
+            <span class="how-num">${i + 1}</span>
             <span><b>${p.title}</b><span>${p.text}</span></span>
           </li>`).join('')}
       </ol>

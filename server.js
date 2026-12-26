@@ -9,7 +9,7 @@ const auth = require('./auth');
 const { requireUser, requireAdmin } = auth;
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000; // Railway picks the port and passes it in PORT
 const PASS_MARK = 0.7; // 70%: below this, the app suggests practicing again
 
 if (db.isOldLayout()) {
@@ -18,6 +18,10 @@ if (db.isOldLayout()) {
   process.exit(1);
 }
 db.createTables(); // make sure the tables exist
+
+// Online there's no terminal to run "npm run admin-password", so the password can come from
+// the ADMIN_PASSWORD setting on Railway instead. Only its scrambled version is saved.
+if (process.env.ADMIN_PASSWORD) db.setSetting('admin_password', auth.hashPassword(process.env.ADMIN_PASSWORD));
 
 app.use(express.json()); // lets the server read JSON the browser sends
 app.use(express.static(path.join(__dirname, 'public'))); // serves the page, CSS and JS files
@@ -227,6 +231,24 @@ app.get('/api/samples', requireUser, (req, res) => {
   res.json({ cats: list('cats'), dogs: list('dogs') });
 });
 
+// ======================= Images =======================
+
+// Lists every picture in public/images (and its folders), like "logo.png" or "detective/fox-snow.jpg".
+// Screens show a picture only if its file is really there; otherwise they show a plain fallback.
+app.get('/api/images', (req, res) => {
+  const root = path.join(__dirname, 'public', 'images');
+  const found = [];
+  const walk = (dir, prefix) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), prefix + entry.name + '/');
+      else if (/\.(jpe?g|png|webp|gif|svg)$/i.test(entry.name)) found.push(prefix + entry.name);
+    }
+  };
+  walk(root, '');
+  res.json(found);
+});
+
 // ======================= Admin =======================
 
 app.post('/api/admin/login', (req, res) => {
@@ -309,7 +331,7 @@ function health(step, startedBy, finishRate, avgScore, avgMinutes) {
 // ======================= Start =======================
 
 app.listen(PORT, () => {
-  console.log(`SafeLearn is running: open http://localhost:${PORT}`);
+  console.log(`SafeLearn is running on port ${PORT} (on this computer: http://localhost:${PORT})`);
   const lessons = db.getLessons().length, questions = db.countQuestions(), steps = db.countSteps();
   console.log(`Database has ${lessons} lessons, ${questions} questions and ${steps} activities`);
   if (!lessons || !questions || !steps) console.log('Some tables are empty. Stop the server and run: npm run seed');

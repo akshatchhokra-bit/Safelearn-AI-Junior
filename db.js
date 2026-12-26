@@ -2,8 +2,12 @@
 // Every kid's answers and progress carry their user_id, so one kid never sees another kid's data.
 const { DatabaseSync } = require('node:sqlite'); // SQLite is built into Node 24
 const path = require('path');
+const fs = require('fs');
 
-const DB_FILE = path.join(__dirname, 'db', 'safelearn.db');
+// On my computer the database is db/safelearn.db.
+// On Railway, DB_PATH points to a "volume": storage that is kept when the app restarts or redeploys.
+const DB_FILE = process.env.DB_PATH || path.join(__dirname, 'db', 'safelearn.db');
+fs.mkdirSync(path.dirname(DB_FILE), { recursive: true }); // make the folder if it's missing
 const db = new DatabaseSync(DB_FILE); // opens the file, or creates it the first time
 
 const now = () => new Date().toISOString();

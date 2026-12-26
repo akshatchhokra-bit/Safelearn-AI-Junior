@@ -1,6 +1,6 @@
 // WELCOME: the first screen. New kids make a profile, returning kids log in with their username.
 import { register, login, logout } from '../api.js';
-import { icon, esc, go } from '../ui.js';
+import { picture, esc, go } from '../ui.js';
 
 export function render(app) {
   showChoice(app);
@@ -11,7 +11,7 @@ function frame(inner) {
   return `
     <section class="home">
       <div>
-        <span class="logo">${icon('logo', 54, '#fff', 1.7)}</span>
+        ${picture('logo.png', 'SafeLearn logo', 'logo')}
         <h1>SafeLearn AI Junior</h1>
         <p class="tagline">Where kids learn AI, safely</p>
       </div>
@@ -25,8 +25,8 @@ function showChoice(app) {
   app.innerHTML = frame(`
     <h2>Have you been here before?</h2>
     <div class="choice-cards">
-      <button class="big-card" id="new" type="button">${icon('star', 44, '#2457D6', 2)}<b>I'm new</b><span>Make my profile</span></button>
-      <button class="big-card" id="back" type="button">${icon('sparky', 44, '#1F7A4D', 2)}<b>I've been here before</b><span>Log in</span></button>
+      <button class="big-card" id="new" type="button"><b>I'm new</b><span>Make my profile</span></button>
+      <button class="big-card" id="back" type="button"><b>I've been here before</b><span>Log in</span></button>
     </div>`);
   app.querySelector('#new').onclick = () => showRegister(app);
   app.querySelector('#back').onclick = () => showLogin(app);

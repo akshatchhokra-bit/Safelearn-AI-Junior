@@ -1,7 +1,7 @@
 // TRAIN YOUR BOT: kids teach Sparky cats vs dogs with real pictures, then test it.
 import { finishStep, getSamples } from '../api.js';
-import { header, icon, nextStepLink } from '../ui.js';
-import { loadBrain, teach, guess, forget } from '../brain.js';
+import { header, picture, nextStepLink } from '../ui.js';
+import { loadBrain, teach, guess, forget, usesGraphicsChip, breathe } from '../brain.js';
 import { fileToImage, urlToImage } from '../picture.js';
 
 const GOAL = 10;      // pictures per group for full brain power
@@ -9,10 +9,11 @@ const MINIMUM = 3;    // fewest pictures per group before Sparky can train
 
 export function render(app) {
   const groups = { cat: [], dog: [] };   // the <img> elements the kid added
+  const usedSamples = new Set();         // sample photos already added, so they can't be added twice
   let trained = false;
 
   app.innerHTML = `
-    ${header({ title: 'Level 2 · Train Your Bot', badge: `<span class="pill green">${icon('lock', 16, '#1F7A4D', 2.2)} Pictures stay on this computer</span>` })}
+    ${header({ title: 'Level 2 · Train Your Bot', badge: 'Pictures stay on this computer' })}
     <main class="page train-layout">
       <section>
         <h1 class="page-title">Teach your bot cats vs. dogs</h1>
@@ -25,7 +26,7 @@ export function render(app) {
       </section>
 
       <aside class="card bot-panel">
-        <div class="bot-face">${icon('sparky', 70, '#2457D6', 1.5)}</div>
+        ${picture('sparky.png', 'Sparky', 'bot-face')}
         <h2>Sparky</h2>
         <p class="muted" id="bot-msg" aria-live="polite">Show me more pictures so I can learn.</p>
         <div class="meter-label"><span>Brain power</span><span id="power-num">0%</span></div>
@@ -34,9 +35,10 @@ export function render(app) {
         <div id="test" hidden>
           <h3>Test Sparky</h3>
           <p class="muted">Add a picture Sparky has never seen.</p>
-          <label class="btn btn-outline wide">Choose a test picture<input type="file" accept="image/*" id="test-file" hidden></label>
+          <label class="btn btn-blue wide">Choose a test picture<input type="file" accept="image/*" id="test-file" hidden></label>
           <div id="test-result"></div>
         </div>
+        <div id="after"></div>
         <div class="tip"><b>How it works:</b> Sparky looks for patterns, like ear shape and nose size. It only knows what you show it!</div>
       </aside>
     </main>`;
@@ -68,17 +70,56 @@ export function render(app) {
     };
   });
 
-  // "Sample pictures": photos saved in public/samples/cats and public/samples/dogs
+  // "Sample pictures": opens a picker with the photos in public/samples/cats or dogs.
+  // The kid taps the ones they want, then adds only those.
   app.querySelectorAll('.samples').forEach(btn => {
     btn.onclick = async () => {
       const label = btn.dataset.label;
-      const samples = await getSamples();
-      const urls = samples[label + 's'];
+      if (trained) return showError('Sparky is already trained. Press "Start over" to teach it again.');
+      const urls = (await getSamples())[label + 's'];
       if (!urls.length) return showError(`No sample pictures yet. Put some ${label} photos in the public/samples/${label}s folder, or use Add photos.`);
-      for (const url of urls) addPicture(label, await urlToImage(url));
-      btn.disabled = true;
+      showPicker(label, urls);
     };
   });
+
+  function showPicker(label, urls) {
+    const chosen = new Set();            // photos tapped in this picker
+    const box = $(`#picker-${label}`);
+    box.hidden = false;
+    box.innerHTML = `
+      <p class="picker-title"><b>Tap the pictures you want</b></p>
+      <div class="picker-grid">
+        ${urls.map(url => usedSamples.has(url)
+          ? `<span class="pick used"><img src="${url}" alt="${label} sample, already added" loading="lazy"><span class="pick-tag">Added</span></span>`
+          : `<button class="pick" type="button" data-url="${url}" aria-pressed="false"><img src="${url}" alt="${label} sample" loading="lazy"><span class="pick-tag">✓</span></button>`).join('')}
+      </div>
+      <div class="picker-buttons">
+        <button class="btn btn-blue" type="button" data-add disabled>Add 0 pictures</button>
+        <button class="btn btn-outline" type="button" data-close>Close</button>
+      </div>`;
+
+    const addBtn = box.querySelector('[data-add]');
+    box.querySelectorAll('button.pick').forEach(pick => {
+      pick.onclick = () => {
+        const url = pick.dataset.url;
+        chosen.has(url) ? chosen.delete(url) : chosen.add(url);
+        pick.classList.toggle('on', chosen.has(url));
+        pick.setAttribute('aria-pressed', chosen.has(url));
+        addBtn.disabled = chosen.size === 0;
+        addBtn.textContent = `Add ${chosen.size} picture${chosen.size === 1 ? '' : 's'}`;
+      };
+    });
+    addBtn.onclick = async () => {
+      addBtn.disabled = true;
+      addBtn.textContent = 'Adding...';
+      for (const url of chosen) {
+        addPicture(label, await urlToImage(url));
+        usedSamples.add(url);
+      }
+      box.hidden = true;
+    };
+    box.querySelector('[data-close]').onclick = () => (box.hidden = true);
+  }
 
   // ---------- Brain power and Sparky's message ----------
 
@@ -107,15 +148,23 @@ export function render(app) {
     btn.textContent = 'Loading Sparky\'s brain...';
     try {
       await loadBrain();
+      if (!usesGraphicsChip()) showError("This computer can't use its graphics chip for AI, so learning will be slower.");
       forget();
-      btn.textContent = 'Learning...';
-      for (const label of ['cat', 'dog']) groups[label].forEach(img => teach(img, label));
+      // Teach one picture at a time, and let the page catch its breath in between
+      const all = [...groups.cat.map(img => [img, 'cat']), ...groups.dog.map(img => [img, 'dog'])];
+      for (let i = 0; i < all.length; i++) {
+        btn.textContent = `Learning... ${i + 1} of ${all.length}`;
+        teach(all[i][0], all[i][1]);
+        await breathe();
+      }
       trained = true;
-      const total = groups.cat.length + groups.dog.length;
+      const total = all.length;
       const steps = await finishStep('train', total, GOAL * 2);
       $('#bot-msg').textContent = `I learned from ${total} pictures. Try to trick me!`;
       $('#test').hidden = false;
-      $('#train-action').innerHTML = `${nextStepLink(steps)}<button class="btn btn-outline wide" id="restart" type="button">Start over</button>`;
+      $('#train-action').innerHTML = '';                // the Train button's job is done
+      // Test first, then the way out: next activity, back to missions, or teach Sparky again
+      $('#after').innerHTML = `${nextStepLink(steps)}<button class="btn btn-sand wide" id="restart" type="button">Start over</button>`;
       $('#restart').onclick = () => render(app);
       update();
     } catch (err) {
@@ -148,5 +197,6 @@ function bucket(label, title, color) {
         <label class="btn btn-outline">Add photos<input class="file-input" data-label="${label}" type="file" accept="image/*" multiple hidden></label>
         <button class="btn btn-sand samples" data-label="${label}" type="button">Sample pictures</button>
       </div>
+      <div class="picker" id="picker-${label}" hidden></div>
     </div>`;
 }

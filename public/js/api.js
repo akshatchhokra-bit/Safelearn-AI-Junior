@@ -50,6 +50,9 @@ export const resetProgress    = ()       => post('/api/reset-progress');
 // Sample pictures for Train Your Bot (photos in public/samples/cats and public/samples/dogs)
 export const getSamples = () => getJSON('/api/samples');
 
+// Which picture files exist in public/images
+export const getImages = () => getJSON('/api/images');
+
 // Admin
 export const adminLogin  = (password) => post('/api/admin/login', { password });
 export const adminReport = ()         => getJSON('/api/admin/report');

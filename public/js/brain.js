@@ -29,8 +29,20 @@ function loadScript(src) {
 export async function loadBrain() {
   if (net) return;
   for (const src of LIBRARIES) await loadScript(src);   // in order: tf first
-  net = await window.mobilenet.load();
+  await window.tf.setBackend('webgl');                  // do the math on the graphics chip (much faster)
+  await window.tf.ready();                              // if that's not possible, TensorFlow uses the regular processor
+  net = await window.mobilenet.load({ version: 2, alpha: 0.5 }); // the small, fast MobileNet: plenty for cats vs dogs
   classifier = window.knnClassifier.create();
+}
+
+// True if the math runs on the graphics chip. If not, learning works but is slower.
+export function usesGraphicsChip() {
+  return window.tf.getBackend() === 'webgl';
+}
+
+// Waits for the next screen refresh, so the page can update between pictures instead of freezing
+export function breathe() {
+  return window.tf.nextFrame();
 }
 
 // Teach Sparky one picture. label is 'cat' or 'dog'

@@ -1,6 +1,6 @@
 // PRIVACY SHIELD: which things are OK to tell a chatbot, and which must stay private?
 import { finishStep } from '../api.js';
-import { header, icon, sparky, nextStepLink } from '../ui.js';
+import { header, sparky, nextStepLink } from '../ui.js';
 
 const CARDS = [
   { text: 'My favorite color',     private: false },
@@ -37,7 +37,7 @@ export function render(app) {
       const on = shielded.has(i);
       tile.classList.toggle('on', on);
       tile.setAttribute('aria-pressed', on);
-      tile.querySelector('.tile-tag').innerHTML = on ? `${icon('shield', 16, '#2457D6', 2)} Keep private` : 'OK to share';
+      tile.querySelector('.tile-tag').textContent = on ? 'Keep private' : 'OK to share';
     };
   });
 
